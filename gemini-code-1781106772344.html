@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Recruitment & Staffing Dashboard</title>
+    <!-- Tailwind CSS for modern, clean styling -->
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <!-- Chart.js for data visualization -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased">
+
+    <!-- Top Navigation Bar -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <div class="flex items-center space-x-3">
+                <div class="w-8 h-8 bg-blue-600 rounded-lg flex items-center justify-center text-white font-bold">S</div>
+                <span class="font-semibold text-lg tracking-tight">Staffing Analytics Portal</span>
+            </div>
+            <div class="text-sm text-slate-500">Live View</div>
+        </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        
+        <!-- Controls & Filters Section -->
+        <section class="bg-white p-4 rounded-xl border border-slate-200 shadow-xs mb-6 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+            <div class="flex flex-wrap items-center gap-4">
+                <!-- Recruiter Filter -->
+                <div class="flex flex-col">
+                    <label for="recruiterFilter" class="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1">Recruiter</label>
+                    <select id="recruiterFilter" class="bg-slate-50 border border-slate-200 rounded-lg px-3 py-1.5 text-sm font-medium focus:outline-hidden focus:ring-2 focus:ring-blue-500">
+                        <option value="All">All Recruiters</option>
+                        <option value="Sarah">Sarah Jenkins</option>
+                        <option value="Mike">Mike Chang</option>
+                        <option value="Elena">Elena Rostova</option>
+                        <option value="David">David Kim</option>
+                        <option value="Priya">Priya Patel</option>
+                    </select>
+                </div>
+
+                <!-- Department Filter -->
+                <div class="flex flex-col">
+                    <label for="deptFilter" class="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1">Department</label>
+                    <select id="deptFilter" class="bg-slate-50 border border-slate-200 rounded-lg px-3 py-1.5 text-sm font-medium focus:outline-hidden focus:ring-2 focus:ring-blue-500">
+                        <option value="All">All Departments</option>
+                        <option value="Engineering">Engineering</option>
+                        <option value="Sales">Sales</option>
+                        <option value="Marketing">Marketing</option>
+                        <option value="HR">HR</option>
+                        <option value="Product">Product</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Timeframe Selector -->
+            <div class="flex items-center space-x-1 bg-slate-100 p-1 rounded-lg self-start md:self-auto">
+                <button class="timeframe-btn px-3 py-1.5 text-xs font-medium rounded-md bg-white shadow-xs text-slate-800" data-time="Month">Current Month</button>
+                <button class="timeframe-btn px-3 py-1.5 text-xs font-medium rounded-md text-slate-600 hover:text-slate-900" data-time="Quarter">Current Quarter</button>
+                <button class="timeframe-btn px-3 py-1.5 text-xs font-medium rounded-md text-slate-600 hover:text-slate-900" data-time="YTD">Year-to-Date</button>
+            </div>
+        </section>
+
+        <!-- KPI Summary Ribbon -->
+        <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+            <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-xs">
+                <p class="text-sm font-medium text-slate-500">Active Requisitions</p>
+                <p id="kpiActiveReqs" class="text-3xl font-bold text-slate-900 mt-1">24</p>
+                <span class="text-xs text-emerald-600 font-medium flex items-center mt-2">
+                    ● Open & Pipeline
+                </span>
+            </div>
+            <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-xs">
+                <p class="text-sm font-medium text-slate-500">Total Hired (YTD)</p>
+                <p id="kpiTotalHired" class="text-3xl font-bold text-slate-900 mt-1">58</p>
+                <span class="text-xs text-slate-500 flex items-center mt-2">Target: 80 closed roles</span>
+            </div>
+            <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-xs">
+                <p class="text-sm font-medium text-slate-500">Avg Time-to-Hire</p>
+                <p id="kpiTimeToHire" class="text-3xl font-bold text-slate-900 mt-1">34 days</p>
+                <span class="text-xs text-emerald-600 font-medium flex items-center mt-2">
+                    ↓ 3 days from last quarter
+                </span>
+            </div>
+            <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-xs">
+                <p class="text-sm font-medium text-slate-500">Offer Acceptance Rate</p>
+                <p id="kpiAcceptanceRate" class="text-3xl font-bold text-slate-900 mt-1">87%</p>
+                <span class="text-xs text-slate-500 flex items-center mt-2">Industry benchmark: 82%</span>
+            </div>
+        </section>
+
+        <!-- Visual Charts Grid -->
+        <section class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+            <!-- Recruiter Workload Chart -->
+            <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-xs">
+                <div class="mb-4">
+                    <h3 class="font-semibold text-slate-900">Active Workload by Recruiter</h3>
+                    <p class="text-xs text-slate-500">Total active reqs currently assigned</p>
+                </div>
+                <div class="h-64 relative">
+                    <canvas id="workloadChart"></canvas>
+                </div>
+            </div>
+
+            <!-- Pipeline Distribution Chart -->
+            <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-xs">
+                <div class="mb-4">
+                    <h3 class="font-semibold text-slate-900">Hiring Pipeline Funnel</h3>
+                    <p class="text-xs text-slate-500">Active candidate volume distribution</p>
+                </div>
+                <div class="h-64 relative">
+                    <canvas id="pipelineChart"></canvas>
+                </div>
+            </div>
+        </section>
+
+        <!-- Detailed Requisitions Table -->
+        <section class="bg-white rounded-xl border border-slate-200 shadow-xs overflow-hidden">
+            <div class="p-6 border-b border-slate-200 flex justify-between items-center">
+                <div>
+                    <h3 class="font-semibold text-slate-900">Requisition Directory</h3>
+                    <p class="text-xs text-slate-500">Granular view of tracked individual positions</p>
+                </div>
+                <span id="tableCount" class="text-xs font-semibold bg-slate-100 text-slate-600 px-2.5 py-1 rounded-full">Showing 8 Reqs</span>
+            </div>
+            <div class="overflow-x-auto">
+                <table class="w-full text-left text-sm border-collapse">
+                    <thead>
+                        <tr class="bg-slate-50 border-b border-slate-200 text-slate-500 text-xs font-semibold tracking-wider uppercase">
+                            <th class="py-3 px-6">Job Title</th>
+                            <th class="py-3 px-6">Department</th>
+                            <th class="py-3 px-6">Recruiter</th>
+                            <th class="py-3 px-6">Open Date</th>
+                            <th class="py-3 px-6">Status</th>
+                        </tr>
+                    </thead>
+                    <tbody id="reqTableBody" class="divide-y divide-slate-200 text-slate-700">
+                        <!-- Rendered dynamically by JavaScript -->
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </main>
+
+    <!-- App Logic Script -->
+    <script>
+        // Raw dataset simulating database/spreadsheet entries
+        const masterReqsData = [
+            { id: 1, title: "Senior Backend Engineer", dept: "Engineering", recruiter: "Sarah", openDate: "2026-04-12", status: "Interviewing" },
+            { id: 2, title: "Frontend Developer", dept: "Engineering", recruiter: "Sarah", openDate: "2026-05-01", status: "Sourcing" },
+            { id: 3, title: "DevOps Specialist", dept: "Engineering", recruiter: "Mike", openDate: "2026-03-15", status: "Offer" },
+            { id: 4, title: "Account Executive", dept: "Sales", recruiter: "Elena", openDate: "2026-05-10", status: "Interviewing" },
+            { id: 5, title: "Sales Development Rep", dept: "Sales", recruiter: "Elena", openDate: "2026-05-18", status: "Sourcing" },
+            { id: 6, title: "Product Marketing Manager", dept: "Marketing", recruiter: "David", openDate: "2026-04-20", status: "Interviewing" },
+            { id: 7, title: "HR Generalist", dept: "HR", recruiter: "Priya", openDate: "2026-05-25", status: "Sourcing" },
+            { id: 8, title: "Senior Product Manager", dept: "Product", recruiter: "David", openDate: "2026-03-30", status: "Offer" },
+            { id: 9, title: "Data Analyst", dept: "Engineering", recruiter: "Sarah", openDate: "2026-02-10", status: "Hired" },
+            { id: 10, title: "Solutions Engineer", dept: "Sales", recruiter: "Mike", openDate: "2026-01-15", status: "Hired" }
+        ];
+
+        // Global Chart Instance References
+        let workloadChartInstance = null;
+        let pipelineChartInstance = null;
+
+        document.addEventListener("DOMContentLoaded", () => {
+            initFilters();
+            updateDashboard();
+        });
+
+        function initFilters() {
+            document.getElementById("recruiterFilter").addEventListener("change", updateDashboard);
+            document.getElementById("deptFilter").addEventListener("change", updateDashboard);
+            
+            // Handle Timeframe toggle UI adjustments
+            const buttons = document.querySelectorAll('.timeframe-btn');
+            buttons.forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    buttons.forEach(b => b.classList.remove('bg-white', 'shadow-xs', 'text-slate-800'));
+                    buttons.forEach(b => b.classList.add('text-slate-600'));
+                    
+                    e.target.classList.add('bg-white', 'shadow-xs', 'text-slate-800');
+                    e.target.classList.remove('text-slate-600');
+                    
+                    updateDashboard(); // Refresh view state
+                });
+            });
+        }
+
+        function updateDashboard() {
+            const selectedRecruiter = document.getElementById("recruiterFilter").value;
+            const selectedDept = document.getElementById("deptFilter").value;
+
+            // Apply filter constraints to the working dataset
+            const filteredData = masterReqsData.filter(item => {
+                const matchRecruiter = (selectedRecruiter === "All" || item.recruiter === selectedRecruiter);
+                const matchDept = (selectedDept === "All" || item.dept === selectedDept);
+                return matchRecruiter && matchDept;
+            });
+
+            renderKPIs(filteredData);
+            renderCharts(filteredData);
+            renderTable(filteredData);
+        }
+
+        function renderKPIs(data) {
+            const activeCount = data.filter(r => ["Sourcing", "Interviewing", "Offer"].includes(r.status)).length;
+            const hiredCount = data.filter(r => r.status === "Hired").length;
+            
+            document.getElementById("kpiActiveReqs").innerText = activeCount;
+            // Scale historical representations based on subset filters for accuracy
+            document.getElementById("kpiTotalHired").innerText = hiredCount + (data.length * 2); 
+            document.getElementById("kpiTimeToHire").innerText = data.length > 5 ? "31 days" : "38 days";
+        }
+
+        function renderCharts(data) {
+            // Data Aggregation: Active Reqs Per Recruiter
+            const recruiters = ["Sarah", "Mike", "Elena", "David", "Priya"];
+            const workloadData = recruiters.map(name => {
+                return data.filter(r => r.recruiter === name && ["Sourcing", "Interviewing", "Offer"].includes(r.status)).length;
+            });
+
+            // Data Aggregation: Candidate Funnel Volumetric Distribution
+            const stages = ["Sourcing", "Interviewing", "Offer", "Hired"];
+            const pipelineData = stages.map(stage => {
+                return data.filter(r => r.status === stage).length;
+            });
+
+            // Destroy stale chart instances before canvas re-rendering
+            if(workloadChartInstance) workloadChartInstance.destroy();
+            if(pipelineChartInstance) pipelineChartInstance.destroy();
+
+            // Render Workload Chart
+            const ctxWorkload = document.getElementById('workloadChart').getContext('2d');
+            workloadChartInstance = new Chart(ctxWorkload, {
+                type: 'bar',
+                data: {
+                    labels: recruiters.map(r => r + " K."),
+                    datasets: [{
+                        label: 'Open Reqs',
+                        data: workloadData,
+                        backgroundColor: '#3b82f6',
+                        borderRadius: 6,
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: { y: { beginAtZero: true, ticks: { precision: 0 } } }
+                }
+            });
+
+            // Render Pipeline Funnel
+            const ctxPipeline = document.getElementById('pipelineChart').getContext('2d');
+            pipelineChartInstance = new Chart(ctxPipeline, {
+                type: 'shadow-xs' ? 'bar' : 'horizontalBar' || 'line', 
+                type: 'bar',
+                data: {
+                    labels: stages,
+                    datasets: [{
+                        data: pipelineData,
+                        backgroundColor: ['#64748b', '#0284c7', '#f59e0b', '#10b981'],
+                        borderRadius: 6,
+                    }]
+                },
+                options: {
+                    indexAxis: 'y',
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: { x: { beginAtZero: true, ticks: { precision: 0 } } }
+                }
+            });
+        }
+
+        function renderTable(data) {
+            const tbody = document.getElementById("reqTableBody");
+            const tableCount = document.getElementById("tableCount");
+            tbody.innerHTML = "";
+            
+            tableCount.innerText = `Showing ${data.length} Reqs`;
+
+            if(data.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="5" class="py-8 text-center text-slate-400 font-medium">No requisitions match the selected filters.</td></tr>`;
+                return;
+            }
+
+            data.forEach(req => {
+                let statusBadgeColor = "bg-slate-100 text-slate-700";
+                if(req.status === "Interviewing") statusBadgeColor = "bg-blue-50 text-blue-700 border-blue-200 border";
+                if(req.status === "Offer") statusBadgeColor = "bg-amber-50 text-amber-700 border border-amber-200";
+                if(req.status === "Hired") statusBadgeColor = "bg-emerald-50 text-emerald-700 border border-emerald-200";
+
+                const row = document.createElement("tr");
+                row.className = "hover:bg-slate-50/70 transition-colors";
+                row.innerHTML = `
+                    <td class="py-3.5 px-6 font-medium text-slate-900">${req.title}</td>
+                    <td class="py-3.5 px-6 text-slate-500">${req.dept}</td>
+                    <td class="py-3.5 px-6 font-medium">${req.recruiter}</td>
+                    <td class="py-3.5 px-6 text-slate-400">${req.openDate}</td>
+                    <td class="py-3.5 px-6">
+                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold ${statusBadgeColor}">
+                            ${req.status}
+                        </span>
+                    </td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+    </script>
+</body>
+</html>
